@@ -28,12 +28,12 @@ dependencies = [
   "keyboard>=0.13.5",
   # The terminal UI is the main way to run rodents, so it installs by default.
   # The `tui` extra stays so `rodents[tui]` and `rodents[all]` keep working.
-  "textual>=8.2",
+  "textual>=8.2.8",
 ]
 
 [project.optional-dependencies]
 tui = [
-  "textual>=8.2",
+  "textual>=8.2.8",
 ]
 otel = [
   "opentelemetry-api>=1.45",
