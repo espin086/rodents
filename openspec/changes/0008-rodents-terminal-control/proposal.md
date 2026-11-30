@@ -3,15 +3,14 @@ change: 0008-rodents-terminal-control
 milestone: rodents v0.1.0
 depends_on: [0005-one-template-every-surface, 0007-terminal-ui]
 status: implemented
-issue: none yet; open one and link it before the pull request
+issue: https://github.com/espin086/rodents/issues/16
 ---
 
 # 0008: rodents on the project template, with a terminal UI to control it
 
-The maintainer asked for the template and the terminal UI in one session, so the plan and the
+Closes #16. The maintainer asked for the template and the terminal UI in one session, so the plan and the
 code land together (`.claude/rules/one-pr-per-spec.md`). This is an exception to the plan-first
-sequence in `CONTRIBUTING.md`, stated here so a reviewer can refuse it. No GitHub issue exists
-yet; `.claude/rules/pr-issue-link.md` requires one before a pull request is opened.
+sequence in `CONTRIBUTING.md`, stated here so a reviewer can refuse it.
 
 ## Outcome
 
@@ -60,7 +59,8 @@ without restarting it.
   two adapters are the whole surface.
 - Removing the Docker image and its release job. A container cannot move a pointer, so the
   image is only a packaging check; taking it out of the pipeline is a separate change.
-- Publishing 0.1.0. The release workflow does that when the maintainer enables it.
+- Publishing by hand. `release.yml` publishes 0.1.0 to PyPI when this merges to `main`, if the
+  repository is armed (`RELEASE_ENABLED=true`, PyPI trusted publisher; `docs/RELEASING.md`).
 
 ## Behaviour changes from 0.0.9
 

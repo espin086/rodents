@@ -28,8 +28,7 @@ proves it.
       Test: `tests/architecture/test_adapters.py`, `tests/architecture/test_layering.py`.
 - [x] **9. Docs.** README, QUICKSTART, `docs/TUI.md`, screenshots, CHANGELOG 0.1.0.
       Test: `tests/test_readme.py`, `tests/test_docs.py`, `scripts/check_md_links.py`.
-- [ ] **10. Issue.** Open the GitHub issue this change closes and put its link in
-      `proposal.md` before the pull request. Not done: no pull request was asked for yet.
+- [x] **10. Issue.** https://github.com/espin086/rodents/issues/16, linked in `proposal.md`.
 - [ ] **11. On a real desktop.** Run `rodents tui` on macOS and on Windows and watch the
       pointer move. Not done: the work was verified against a fake desktop, on a machine
       with no display.
