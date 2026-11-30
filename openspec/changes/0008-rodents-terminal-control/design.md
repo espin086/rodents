@@ -54,3 +54,10 @@ The first pass kept the template's `rest/` and `mcp_server/` adapters. The maint
 them to go: a mouse jiggler is driven by the person at the machine, and a network or agent
 surface that moves the pointer is reach nobody asked for. The telemetry module loses its
 FastAPI hook and the `http.*` and `mcp.tool` attributes with them.
+
+## Late answers are dropped
+
+The status poll and every command run in worker threads and post back to the event loop. One
+can land after the screen has started closing, when its card no longer exists. On macOS CI
+that raised `NoMatches` in the worker and failed the app at exit (issue #23). `show_status`
+and `show_notice` return when their card is gone: there is nowhere left to draw.

@@ -18,6 +18,7 @@ terminal UI. Needs Python 3.11 or newer.
   keys to drive it. Ctrl+R applies the settings and starts, Ctrl+S stops, F5 flips between the
   two, Enter applies without starting, Ctrl+L restores the defaults, Ctrl+T switches the dark
   and light theme, F1 lists the keys, Ctrl+Q stops and quits. `--light` starts in the light theme.
+  A status refresh that arrives while the screen is closing is dropped, so quitting never errors.
 - Public Python API: `rodents.configure()`, `start()`, `stop()`, `toggle()` and `status()`.
 - Two settings: "only in working hours" (`--any-hour` turns it off) and "switch browser tabs"
   (`--no-tabs` turns it off).

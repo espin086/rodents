@@ -202,7 +202,7 @@ def test_the_status_card_refreshes_on_its_own(desktop: FakeDesktop) -> None:
 
 
 def test_a_late_answer_while_the_screen_closes_is_dropped() -> None:
-    """Scenario: The status card follows the jiggler.
+    """Scenario: A late answer while the screen closes is dropped.
 
     The poll timer and a command can both answer after the cards are gone. On macOS CI that
     raised ``NoMatches`` in the worker and failed the app on exit.
