@@ -1,0 +1,155 @@
+/* Look and feel for every screen. Colors come from theme.py as $variables: no hex here.
+   Spacing is in cells: 1 inside a control, 1 2 inside a card, 1 between cards. */
+
+Screen {
+    background: $background;
+    color: $foreground;
+}
+
+#page {
+    align: center top;
+    padding: 1 2;
+    scrollbar-size-vertical: 1;
+}
+
+/* The hero names the app. One per screen. */
+#hero {
+    width: 100%;
+    max-width: 76;
+    height: auto;
+    padding: 1 2;
+    margin-bottom: 1;
+    background: $surface;
+    border-left: outer $primary;
+}
+
+#hero-title {
+    color: $primary;
+    text-style: bold;
+}
+
+#hero-tagline {
+    color: $text-muted;
+}
+
+/* A card is the unit of layout: a rounded border, a title on the border, padding 1 2. */
+.card {
+    width: 100%;
+    max-width: 76;
+    height: auto;
+    padding: 1 2;
+    margin-bottom: 1;
+    background: $surface;
+    border: round $border-blurred;
+    border-title-color: $text-muted;
+    border-title-style: bold;
+}
+
+.card:focus-within {
+    border: round $border;
+    border-title-color: $primary;
+}
+
+.field-label {
+    color: $text-muted;
+    margin-bottom: 0;
+}
+
+/* Controls keep Textual's defaults, which already read $border and $border-blurred. */
+Input {
+    background: $panel;
+}
+
+.actions {
+    height: auto;
+    margin-top: 1;
+}
+
+.actions Button {
+    margin-right: 2;
+}
+
+/* The settings form: rows of labelled fields, a row of switches, a row of buttons. */
+.fields {
+    height: auto;
+}
+
+.field {
+    width: 1fr;
+    height: auto;
+    margin-right: 2;
+}
+
+.toggles {
+    height: auto;
+}
+
+.toggle {
+    width: 1fr;
+    height: auto;
+}
+
+.toggle Switch {
+    background: $panel;
+}
+
+.toggle-label {
+    padding: 1 1;
+}
+
+/* State colors carry meaning only. Each state also changes the border title. */
+#status {
+    min-height: 4;
+    color: $text-muted;
+}
+
+#status.-active {
+    color: $success;
+    border: round $success;
+    border-title-color: $success;
+    text-style: bold;
+}
+
+#status.-waiting {
+    color: $warning;
+    border: round $warning;
+    border-title-color: $warning;
+}
+
+#status.-error {
+    color: $error;
+    border: round $error;
+    border-title-color: $error;
+}
+
+#notice {
+    color: $text-muted;
+}
+
+#notice.-ok {
+    color: $success;
+    border-title-color: $success;
+}
+
+#notice.-error {
+    color: $error;
+    border: round $error;
+    border-title-color: $error;
+}
+
+HelpScreen {
+    align: center middle;
+    background: $background 70%;
+}
+
+#help {
+    width: 60;
+    max-width: 90%;
+    height: auto;
+    padding: 1 2;
+    background: $panel;
+    border: round $border;
+    border-title-color: $primary;
+    border-title-style: bold;
+    border-subtitle-color: $text-muted;
+}

@@ -1,0 +1,33 @@
+name: Plan
+description: The "Plan:" sub-issue a planning pull request closes
+title: "Plan: "
+labels: [plan]
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Feature issue
+      description: The issue this plan belongs to, for example `#12`.
+    validations:
+      required: true
+  - type: input
+    id: change
+    attributes:
+      label: OpenSpec change
+      description: The folder the planning PR adds, for example `openspec/changes/0007-example/`.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What the plan decides
+      description: The proposal, design and tasks the planning PR contains, and what it leaves out.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: The planning PR is merged and every task has a test that names its scenario.
+    validations:
+      required: true

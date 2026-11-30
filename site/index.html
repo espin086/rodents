@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="rodents keeps a computer awake with human-looking mouse moves and tab switches, controlled from a terminal screen.">
+<title>rodents · Human-looking mouse moves from your terminal</title>
+<style>
+:root{color-scheme:light;--ink:#18352c;--muted:#52655c;--paper:#f7f8f1;--line:#d4ded3;--accent:#255f43}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:3px solid #b95d00;outline-offset:5px}
+.wrap{max-width:1100px;margin:auto;padding:0 28px}header{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid var(--line);gap:20px}header a{font-size:15px}header strong{letter-spacing:.08em;font-size:14px}
+.hero{padding:88px 0 72px;display:grid;grid-template-columns:1.2fr 1fr;gap:58px;align-items:center}.eyebrow{font-size:13px;letter-spacing:.15em;text-transform:uppercase;font-weight:650}h1{font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-.05em;margin:20px 0 26px}h2{font-size:32px;line-height:1.2;letter-spacing:-.025em}h3{font-size:20px}p{color:var(--muted)}.actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:30px}.button{display:inline-block;background:var(--accent);color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600}.terminal{background:#172e25;color:#d6efcb;border-radius:12px;padding:26px;box-shadow:14px 14px 0 #e4eadf;font:14px/1.8 ui-monospace,monospace;overflow:auto}.terminal .dim{color:#a9c1af}.terminal pre{margin:20px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.section{padding:54px 0;border-top:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}.card p{font-size:16px}.hosting{background:#e7eee1;border-radius:12px;padding:34px;margin:28px 0 60px}.hosting p{max-width:760px}footer{font-size:14px;padding:24px 0 40px;border-top:1px solid var(--line)}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:white;padding:10px;z-index:1}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:46px 0;gap:30px}.grid{grid-template-columns:1fr;gap:8px}.wrap{padding:0 20px}.hosting{padding:24px}.terminal{box-shadow:none}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header><strong>RODENTS</strong><a href="https://github.com/espin086/rodents">Explore the repository ↗</a></header>
+<main id="main">
+<section class="hero" aria-labelledby="title">
+<div><span class="eyebrow">Python · Terminal UI · MIT license</span>
+<h1 id="title">Stay awake.<br>Look human.</h1>
+<p>rodents moves the mouse and switches browser tabs at random, human-looking intervals, so a computer never looks idle. Set it, start it and stop it from one terminal screen.</p>
+<div class="actions"><a class="button" href="#start">Install it</a><a href="https://github.com/espin086/rodents/blob/main/docs/TUI.md">See the screen →</a></div></div>
+<div class="terminal" aria-label="Example terminal session"><span class="dim">YOUR TERMINAL / Python 3.11+</span><pre>$ pip install rodents
+
+$ rodents tui
+Ctrl+R  start
+Ctrl+S  stop
+F1      every key</pre><p class="dim">Fill in the delays and working hours, then press Ctrl+R.</p></div>
+</section>
+<section class="section" aria-labelledby="included"><span class="eyebrow">What is here today</span><h2 id="included">Small, visible, yours to stop.</h2>
+<div class="grid">
+<article class="card"><h3>One screen, a few keys</h3><p>A status card shows whether rodents is active, waiting for working hours or stopped. Start, stop and apply settings without leaving the keyboard.</p></article>
+<article class="card"><h3>Never evenly spaced</h3><p>Delays follow a normal distribution and pointer targets cluster around the middle of the screen. Working hours, including overnight ones, are respected.</p></article>
+<article class="card"><h3>Also a library</h3><p>The same five functions sit behind the terminal screen and the command line: configure, start, stop, toggle, status. Each has tests.</p></article>
+</div></section>
+<section class="section" id="start" aria-labelledby="getting-started"><span class="eyebrow">Get started</span><h2 id="getting-started">Run it.</h2>
+<p>With Python 3.11 or later and a graphical session:</p>
+<div class="terminal"><pre>pip install rodents
+rodents tui</pre></div>
+<p>On macOS, allow your terminal under Privacy &amp; Security, Accessibility. See the <a href="https://github.com/espin086/rodents/blob/main/README.md">README</a> for every setting and install path. rodents is for education and testing; do not use it to mislead anyone about your presence.</p></section>
+</main><footer>rodents · <a href="https://github.com/espin086/rodents/blob/main/CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/espin086/rodents/issues/new/choose">Report a problem or propose a change</a></footer>
+</div>
+</body>
+</html>

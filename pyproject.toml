@@ -1,2 +1,119 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rodents"
+dynamic = ["version"]
+description = "Keeps a computer awake with human-looking mouse moves and tab switches, controlled from a terminal UI or the command line."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "JJ Espinoza" }]
+keywords = ["mouse", "jiggler", "automation", "tui", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+dependencies = [
+  "typer>=0.12",
+  "rich>=13.7",
+  "pydantic>=2.7",
+  "pyautogui>=0.9.54",
+  "keyboard>=0.13.5",
+  # The terminal UI is the main way to run rodents, so it installs by default.
+  # The `tui` extra stays so `rodents[tui]` and `rodents[all]` keep working.
+  "textual>=8.2",
+]
+
+[project.optional-dependencies]
+tui = [
+  "textual>=8.2",
+]
+otel = [
+  "opentelemetry-api>=1.45",
+  "opentelemetry-sdk>=1.45",
+  "opentelemetry-exporter-otlp>=1.45",
+]
+all = [
+  "rodents[otel,tui]",
+]
+
+[dependency-groups]
+dev = [
+  "hatchling>=1.27",
+  "pytest>=9.1.1",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.16.9",
+  "mypy>=2.3.1",
+  "pip-audit>=2.10.1",
+  "pre-commit>=4.6.2",
+  "twine>=6.1",
+]
+
+[project.scripts]
+rodents = "rodents.cli.main:app"
+
+[project.urls]
+Homepage = "https://github.com/espin086/rodents"
+Issues = "https://github.com/espin086/rodents/issues"
+Changelog = "https://github.com/espin086/rodents/blob/main/CHANGELOG.md"
+Source = "https://github.com/espin086/rodents"
+
+[tool.hatch.version]
+path = "src/rodents/__about__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rodents"]
+
+[tool.hatch.build.targets.sdist]
+# The context lake is design history, not distributable code.
+exclude = ["context-lake", ".claude", ".agents", ".codex", "site", "templates", "openspec", ".github", "docs", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "network: test requires live network access (deselect with '-m \"not network\"')",
+]
+
+[tool.coverage.run]
+source = ["rodents"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = [
+  "if TYPE_CHECKING:",
+  "if __name__ == .__main__.:",
+  "raise NotImplementedError",
+  "\\.\\.\\.",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["*.md", "context-lake"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S311", "S603", "S607"]
+".github/scripts/**" = ["S310"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["rodents"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# Desktop drivers without type stubs. Only `data/adapters/` imports them.
+module = ["pyautogui", "keyboard"]
+ignore_missing_imports = true

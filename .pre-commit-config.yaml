@@ -1,8 +1,103 @@
-# Refuses a commit that contains a key, before the commit exists. Install once per clone:
-#   pip install pre-commit && pre-commit install
-# CI runs the same scanner over the whole history (.github/workflows/secret-scan.yml).
+# Local parity with CI. Install once: make install (commit and push hooks).
+# `make hooks` runs every stage, and CI runs the same two stages with --all-files.
+# Fast hooks run at commit. Slow ones (mypy, tflint) are marked pre-push.
+default_stages: [pre-commit]
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        # The lock lists every macOS framework binding PyAutoGUI pulls in (pyobjc), about 900 KB.
+        exclude: ^uv\.lock$
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^context-lake/
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+        exclude: ^context-lake/
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.7
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint-docker
+
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
+    rev: v8.21.2
     hooks:
       - id: gitleaks
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        args: [--severity=warning]
+        files: ^(scripts|\.claude/hooks)/
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.10
+    hooks:
+      - id: uv-lock
+        name: uv lock --check
+        args: [--check]
+        files: ^(pyproject\.toml|uv\.lock)$
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-github-workflows
+      - id: check-github-issue-forms
+
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.109.5
+    hooks:
+      - id: terraform_fmt
+        files: ^deploy/
+      - id: terraform_tflint
+        files: ^deploy/
+        stages: [pre-push]
+
+  - repo: local
+    hooks:
+      - id: no-lake-gitlink
+        name: no-lake-gitlink
+        description: Refuse a gitlink (mode 160000) at context-lake/.
+        entry: bash scripts/no-lake-gitlink.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: mypy
+        name: mypy (project environment)
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        files: ^(src/rodents/|pyproject\.toml$)
+        stages: [pre-push]
+      - id: openspec-validate
+        name: openspec validate (changed change folders)
+        entry: bash scripts/openspec_validate_changed.sh
+        language: system
+        files: ^openspec/changes/
+      - id: markdown-relative-links
+        name: markdown relative links
+        entry: python3 scripts/check_md_links.py
+        language: system
+        types: [markdown]
+        exclude: ^(context-lake|openspec|templates|site)/

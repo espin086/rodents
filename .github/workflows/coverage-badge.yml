@@ -1,0 +1,52 @@
+name: Coverage badge
+
+# Publishes the coverage CI measured on main to the `badges` branch, where the README's Shields
+# endpoint badge reads it. It runs only after a green CI run on main, so a run that fell below the
+# coverage floor never updates the badge. No third-party service and no token beyond GITHUB_TOKEN.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Write coverage.json to the badges branch
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    # contents: write is needed here and nowhere else in this workflow.
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: coverage-xml
+          path: ${{ runner.temp }}/coverage
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Build the badge JSON
+        run: python scripts/coverage_badge.py "$RUNNER_TEMP/coverage/coverage.xml" > "$RUNNER_TEMP/coverage.json"
+      - name: Commit it to the badges branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin badges >/dev/null; then
+            git fetch --depth=1 origin badges
+            git checkout --force -B badges FETCH_HEAD
+          else
+            git checkout --orphan badges
+          fi
+          git rm -r --force --quiet --ignore-unmatch .
+          cp "$RUNNER_TEMP/coverage.json" coverage.json
+          git add coverage.json
+          if git diff --cached --quiet; then echo "coverage unchanged"; exit 0; fi
+          git commit -m "chore(badges): coverage $(python -c 'import json; print(json.load(open("coverage.json"))["message"])')"
+          git push origin badges

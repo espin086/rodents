@@ -1,0 +1,42 @@
+name: Incident
+description: Something broke for users or in a release. Follow the incident runbook first.
+title: "Incident: "
+labels: [incident]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the [incident runbook](https://github.com/espin086/rodents/blob/main/docs/runbooks/incident.md).
+        Stabilize first and fill in the rest as you learn it.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Users are blocked
+        - Users are degraded
+        - No user impact yet
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Symptom
+      description: What was seen, where, and when it started (absolute time and time zone).
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who is affected and how many.
+  - type: textarea
+    id: actions
+    attributes:
+      label: Actions taken
+      description: Commands run and their output, newest last.
+  - type: input
+    id: version
+    attributes:
+      label: Version in use
+      description: Output of `rodents --version`.
