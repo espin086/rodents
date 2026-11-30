@@ -1,0 +1,266 @@
+name: Release
+
+# Releases are version-gated pushes to main. Bump src/<pkg>/__about__.py, add a
+# CHANGELOG entry, merge the PR. If that version is not yet on PyPI this
+# workflow re-runs CI, builds, publishes to PyPI (Trusted Publishing), pushes the
+# Docker image to Docker Hub and GHCR, and creates the GitHub release + tag.
+# One-time setup is in docs/RELEASING.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to publish"
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: espin086/rodents
+
+jobs:
+  decide:
+    name: Should we publish?
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      publish: ${{ steps.check.outputs.publish }}
+      target: ${{ steps.check.outputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - id: check
+        name: Compare the declared version against the index
+        env:
+          TARGET: ${{ inputs.target || 'pypi' }}
+          RELEASE_ENABLED: ${{ vars.RELEASE_ENABLED }}
+        run: python .github/scripts/check_release.py >> "$GITHUB_OUTPUT"
+      - name: Summary
+        run: |
+          {
+            echo "### Release decision"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Version | \`${{ steps.check.outputs.version }}\` |"
+            echo "| Target | \`${{ steps.check.outputs.target }}\` |"
+            echo "| Publish | \`${{ steps.check.outputs.publish }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    name: Verify
+    needs: decide
+    if: needs.decide.outputs.publish == 'true'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  build:
+    name: Build distributions
+    needs: [decide, verify]
+    if: needs.decide.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: Assert the built version matches the decision
+        env:
+          EXPECTED: ${{ needs.decide.outputs.version }}
+        run: |
+          ls -1 dist/
+          test -f "dist/rodents-${EXPECTED}-py3-none-any.whl" \
+            || { echo "::error::No wheel for expected version ${EXPECTED}"; exit 1; }
+          test -f "dist/rodents-${EXPECTED}.tar.gz" \
+            || { echo "::error::No sdist for expected version ${EXPECTED}"; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    name: Publish to ${{ needs.decide.outputs.target }}
+    needs: [decide, build]
+    if: needs.decide.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    # The environment is the human control point. Add required reviewers to it
+    # in repo settings to turn every publish into an approval gate.
+    environment:
+      name: ${{ needs.decide.outputs.target }}
+      url: ${{ needs.decide.outputs.target == 'pypi' && format('https://pypi.org/project/rodents/{0}/', needs.decide.outputs.version) || format('https://test.pypi.org/project/rodents/{0}/', needs.decide.outputs.version) }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          repository-url: ${{ needs.decide.outputs.target == 'testpypi' && 'https://test.pypi.org/legacy/' || '' }}
+          print-hash: true
+          attestations: true
+
+  publish-image:
+    name: Push Docker image
+    needs: [decide, verify]
+    if: needs.decide.outputs.publish == 'true' && needs.decide.outputs.target == 'pypi'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: |
+            ${{ env.IMAGE_NAME }}
+            ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}},value=v${{ needs.decide.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ needs.decide.outputs.version }}
+            type=raw,value=latest
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # Rebuild the runtime stage every time so its `apt-get upgrade` picks up new
+          # Debian security patches; a cached layer froze openssl at a CVE'd version.
+          no-cache-filters: runtime
+
+  publish-brew:
+    name: Propose the Homebrew formula
+    needs: [decide, publish-pypi]
+    # Only for public PyPI and only when a tap is configured (repository variable BREW_TAP,
+    # for example espin086/homebrew-tap). The release does not wait on this job.
+    if: needs.decide.outputs.publish == 'true' && needs.decide.outputs.target == 'pypi' && vars.BREW_TAP != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - name: Render the formula from the released sdist and the lock
+        env:
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: |
+          NAME=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["name"])')
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors \
+            "https://pypi.org/pypi/${NAME}/${VERSION}/json" -o release.json
+          URL=$(python -c 'import json; print(next(u["url"] for u in json.load(open("release.json"))["urls"] if u["packagetype"] == "sdist"))')
+          SHA=$(python -c 'import json; print(next(u["digests"]["sha256"] for u in json.load(open("release.json"))["urls"] if u["packagetype"] == "sdist"))')
+          uv export --locked --no-dev --no-emit-project --all-extras --no-header \
+            --format requirements-txt > requirements.txt
+          mkdir -p out
+          python scripts/brew_formula.py --sdist-url "$URL" --sha256 "$SHA" \
+            --requirements requirements.txt > "out/${NAME}.rb"
+          echo "NAME=${NAME}" >> "$GITHUB_ENV"
+      - name: Open a pull request on the tap
+        env:
+          # Fine-grained token scoped to the tap repository only.
+          GH_TOKEN: ${{ secrets.BREW_TAP_TOKEN }}
+          TAP: ${{ vars.BREW_TAP }}
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: |
+          BRANCH="brew/${NAME}-${VERSION}"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${TAP}.git" tap
+          cd tap
+          mkdir -p Formula
+          cp "../out/${NAME}.rb" "Formula/${NAME}.rb"
+          git add Formula
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "${NAME} ${VERSION}"
+          # Push a new branch only. The tap's default branch is never written to.
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          gh pr create --repo "$TAP" --head "$BRANCH" \
+            --title "${NAME} ${VERSION}" \
+            --body "Formula rendered by the release workflow for ${NAME} ${VERSION}."
+
+  github-release:
+    name: Tag and create GitHub release
+    needs: [decide, publish-pypi, publish-image]
+    if: needs.decide.outputs.publish == 'true' && needs.decide.outputs.target == 'pypi'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-dist
+          path: dist/
+      - name: Extract this version's CHANGELOG section
+        env:
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: python .github/scripts/changelog_section.py "$VERSION" > release-notes.md
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.decide.outputs.version }}
+        run: |
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "Release v${VERSION} already exists."
+            exit 0
+          fi
+          gh release create "v${VERSION}" dist/* \
+            --title "v${VERSION}" \
+            --notes-file release-notes.md \
+            --verify-tag=false
+
+  report:
+    name: Report
+    needs: decide
+    if: needs.decide.result == 'success' && needs.decide.outputs.publish != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: No release for this push
+        run: |
+          {
+            echo "### No release"
+            echo ""
+            echo "Version \`${{ needs.decide.outputs.version }}\` already exists on the index (or RELEASE_ENABLED is not true)."
+            echo "Bump \`src/rodents/__about__.py\` and add a \`CHANGELOG.md\` entry to publish."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,21 @@
+# Files a downstream repo owns outright; the template-sync PR never touches them.
+README.md
+CHANGELOG.md
+LICENSE
+pyproject.toml
+src/
+tests/
+openspec/changes/
+openspec/specs/
+openspec/project.md
+context-lake
+# rodents wrote these over the template's version.
+QUICKSTART.md
+AGENTS.md
+docs/TUI.md
+docs/MCP.md
+docs/assets/
+site/
+images/
+.github/workflows/template-sync.yml
+.github/workflows/secret-scan.yml

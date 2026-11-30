@@ -1,80 +1,178 @@
-# 🐀 rodents
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="rodents: human-looking mouse moves that keep a computer awake, run from a terminal UI" width="100%">
+</p>
 
+🐀 rodents moves the mouse and switches browser tabs at random, human-looking intervals, so a computer stays awake and never looks idle. Set it, start it and stop it from a terminal screen with a few keys.
 
+[![CI](https://github.com/espin086/rodents/actions/workflows/ci.yml/badge.svg)](https://github.com/espin086/rodents/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fespin086%2Frodents%2Fbadges%2Fcoverage.json)](https://github.com/espin086/rodents/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/espin086/rodents/actions/workflows/codeql.yml/badge.svg)](https://github.com/espin086/rodents/actions/workflows/codeql.yml)
+[![License](https://img.shields.io/github/license/espin086/rodents)](https://github.com/espin086/rodents/blob/main/LICENSE)
 
-🐀 rodents is a command line tool that moves the mouse cursor randomly on the screen and performs random actions such as switching tabs or clicking on buttons. It is designed to simulate user activity and prevent screensavers or idle timeouts from activating.
-
-## 📋 Requirements
-
-- know how access the terminal on your computer, [here is a guide to use terminal on Mac](https://www.youtube.com/watch?v=FfT8OfMpARM)
-- install pip on your computer, here is a [guide to install pip](https://www.youtube.com/watch?v=MuOy6I7ng_Q)
-
-## 🚀 Installation
-
-You can install 🐀 rodents using pip:
-
-```
-pip install rodents
+```bash
+pip install rodents     # Python 3.11 or newer
+rodents tui             # the terminal screen: Ctrl+R starts, Ctrl+S stops
 ```
 
-## 🖱 Usage
+**Built with**
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![uv](https://img.shields.io/badge/uv-DE5FE9?logo=uv&logoColor=white)
+![Textual](https://img.shields.io/badge/Textual-3F4FD9)
+![Typer](https://img.shields.io/badge/Typer-000000?logo=typer&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-000000?logo=modelcontextprotocol&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?logo=opentelemetry&logoColor=white)
+![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black)
+![pre-commit](https://img.shields.io/badge/pre--commit-FAB040?logo=pre-commit&logoColor=black)
+![OpenSpec](https://img.shields.io/badge/OpenSpec-444444)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
-To use 🐀 rodents, you can run the following command:
+## Terminal UI
 
+`rodents tui` opens a full-screen app. Fill in the settings, press Ctrl+R, then bring your
+browser to the front. Come back to the terminal and press Ctrl+S to stop. Add `--light` for
+the light theme.
+
+![The terminal UI in the dark theme](docs/assets/tui-dark.svg)
+
+| Key | Does |
+|---|---|
+| Ctrl+R | Start: apply the settings in the form, then move the mouse |
+| Ctrl+S | Stop moving the mouse |
+| F5 | Start when stopped, stop when started |
+| Enter | Apply the settings without starting |
+| Ctrl+L | Put the default settings back in the form |
+| Ctrl+T | Switch between the dark and light theme |
+| F1 | Show the key list |
+| Ctrl+Q | Stop and quit |
+
+The first action comes one delay after you start, so there is time to change window. The
+status card at the top shows whether rodents is active, waiting for working hours or stopped,
+how many actions it has made and what the last one was. A setting that cannot be used is shown
+in red and nothing starts. The colors and the rules behind the screen are in
+[docs/TUI.md](docs/TUI.md).
+
+## Settings
+
+The same settings are fields in the terminal UI, options of `rodents run`, the body of
+`PUT /config` and the arguments of `rodents.configure()`.
+
+| Setting | `rodents run` option | Default | Meaning |
+|---|---|---|---|
+| Delay mean | `--delay-mean` | 12 | Mean seconds between two actions |
+| Delay std dev | `--delay-std-dev` | 6 | Standard deviation of that delay, in seconds |
+| Move duration | `--move-duration` | 0.5 | Seconds one pointer move takes; 0.5 looks most natural |
+| Work starts | `--start-time` | 09:00 | Start of working hours, 24-hour `HH:MM` |
+| Work ends | `--end-time` | 18:00 | End of working hours; earlier than the start means overnight |
+| Only in working hours | `--any-hour` turns it off | on | Outside the hours rodents waits and moves nothing |
+| Switch browser tabs | `--no-tabs` turns it off | on | Also press the next-tab and previous-tab keys |
+
+Delays follow a normal distribution, so the gaps between actions are never evenly spaced, and
+pointer targets cluster around the middle of the screen.
+
+![Delays follow a normal distribution](images/normal_distribution.png)
+
+💡 Open one browser window with the tabs you want rodents to cycle through, and keep it in
+front while rodents runs.
+
+## Without the screen
+
+```bash
+rodents run --delay-mean 10 --delay-std-dev 5 --move-duration 1
 ```
-rodents --delay_mean <mean> --delay_std_dev <std_dev> --move_duration <duration>
-```
 
-This will make the movements of your mouse delayed in a way that follows a normal distribution so that there are no fixed intervals of movements to make it appear more human.
+`rodents run` starts at once and prints each change of status until Ctrl+C. It also binds a
+system-wide hotkey, Command+M on macOS and Ctrl+M elsewhere, that starts and stops the
+movement while another window has the focus. The hotkey needs elevated rights on macOS and
+Linux; when it cannot be bound, `run` says so and carries on. `--no-hotkey` skips it. The old
+option names with underscores (`--delay_mean`) still work.
 
+| Surface | What it is | Try it |
+|---|---|---|
+| Terminal UI | Textual app with a dark and a light theme | `rodents tui` |
+| CLI | Typer command line | `rodents run --any-hour` |
+| Library | `configure`, `start`, `stop`, `toggle`, `status` in `rodents` | `python -c "import rodents; print(rodents.status().summary)"` |
+| HTTP API | FastAPI adapter, loopback by default (extra `api`) | `rodents serve`, then `curl -s -X POST http://127.0.0.1:8000/start` |
+| MCP server | One tool per public function, over stdio (extra `mcp`) | [docs/MCP.md](docs/MCP.md) |
+| Tracing | OpenTelemetry spans and metrics, off until an endpoint is set (extra `otel`) | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) |
 
-![Alt](images/normal_distribution.png)
+Every surface drives the same jiggler in its own process: the HTTP API and the MCP server move
+the pointer of the machine they run on.
 
+## Install
 
+rodents needs a graphical session. On macOS, allow your terminal under System Settings,
+Privacy & Security, Accessibility, or the pointer will not move. PyAutoGUI's fail-safe stays
+on: fling the pointer into a corner of the screen and rodents stops with an error.
 
+`pip install rodents` includes the terminal UI. The other adapters are optional extras: `api`
+for `serve`, `mcp` for the MCP server, `otel` for tracing, `all` for everything (`tui` is kept
+as an extra name and adds nothing). Without its extra a command exits 3 and prints the install
+line.
 
+| Path | Command | Works |
+|---|---|---|
+| pip, from PyPI | `pip install rodents` | versions up to 0.0.9 now; this version after its release |
+| uv tool, from PyPI | `uv tool install "rodents[all]"` | after the next release |
+| uv tool, from GitHub | `uv tool install "rodents[all] @ git+https://github.com/espin086/rodents"` | now |
+| uvx, no install | `uvx --from "rodents[mcp] @ git+https://github.com/espin086/rodents" rodents mcp` | now |
+| pip, from GitHub | `pip install "rodents[all] @ git+https://github.com/espin086/rodents"` | now |
+| Homebrew | `brew install espin086/tap/rodents` | after a release with `BREW_TAP` set |
+| Docker | `docker run --rm espin086/rodents --version` | after a release with registry secrets set |
 
-💡 PROTIP: best if you open up a single browser with multiple tabs you want the program to cycle through.
-
-The available options are:
-
-- `--delay_mean`: Mean value for the delay pressing of keys in seconds. Default is 12.
-- `--delay_std_dev`: Standard deviation for the delays. Default is 6.
-- `--move_duration`: Duration of the mouse movement in seconds. Default is 0.5, this seems to look most natural.
-
-For example, to run 🐀 rodents with a mean delay of 10, standard deviation of 5, and a movement duration of 1 second, you can use the following command:
-
-```
-rodents --delay_mean 10 --delay_std_dev 5 --move_duration 1
-```
-
-🛑 Stopping 🐀 rodents: press Ctrl + C in your terminal (Mac) or other similar hot-key to stop terminal execution.
-
+A container has no screen, so the image is useful for `--version` and for trying the HTTP API;
+`start` answers 503 there. Release setup is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## 🚨 Disclaimer
 
-🐀 rodents is intended for educational and testing purposes only. It should not be used for any malicious activities. The developers of rodents are not responsible for any misuse or damage caused by this tool.
+rodents is intended for educational and testing purposes only. It should not be used for any
+malicious activity or to mislead anyone about your presence. The developers are not responsible
+for misuse of, or damage caused by, this tool.
+
+## Read next
+
+- [QUICKSTART](QUICKSTART.md) from a clone to a running screen
+- [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md)
+- [Terminal UI](docs/TUI.md), [MCP server](docs/MCP.md), [Observability](docs/OBSERVABILITY.md), [Releasing](docs/RELEASING.md)
+- [Runbooks](docs/runbooks/README.md) and the [project home page](site/index.html)
+
+## Contributing
+
+rodents is built on [espin086/project-template](https://github.com/espin086/project-template):
+spec-driven changes, one gate (`make check`) and a version-gated release.
+
+| Step | Tool | Enforced by |
+|---|---|---|
+| Decide | read `context-lake/README.md` if present (`/lake`) | `.claude/rules/context-lake-first.md` |
+| Spec | `openspec new change <slug>` (`/propose`) | `pr-gates.yml` fails PRs without a change folder |
+| Build | test first, `core/` pure, adapters thin | `tests/architecture/`, `mypy --strict`, ruff |
+| Ship | branch, `make check`, PR (`/ship`) | ruleset: PR required, `All checks passed` + `PR gates` |
+| Review | two Claude passes + `@claude` on demand | `claude-review.yml` |
+| Release | bump `__about__.py` + CHANGELOG (`/release`) | `release.yml`, version-gated |
+| Evolve | weekly `template-sync.yml` PR | `.templatesyncignore` protects project files |
+
+```bash
+make install     # uv env from the lock file, pre-commit hooks
+make check       # ruff, mypy, pytest, openspec validate
+```
+
+Find or open an [issue](https://github.com/espin086/rodents/issues) first; the full loop is in
+[CONTRIBUTING.md](CONTRIBUTING.md). Contributions are released under the MIT License.
+
+## Layout
+
+```
+src/rodents/   core/ (pure logic)  engine.py service.py (the jiggler)  data/ (desktop drivers)
+               cli/ rest/ mcp_server/ tui/ (thin adapters)  __about__.py (version)
+tests/         core, data, engine, cli, rest, mcp_server, tui, architecture, packaging and gate contracts
+openspec/      config.yaml, project.md, changes/, specs/
+context-lake/  optional folder for design decisions (empty)
+.claude/       settings.json, hooks/, agents/, skills/, rules/  (see docs/HARNESS.md)
+.github/       workflows/{ci,pr-gates,claude-review,release,codeql,coverage-badge,labeler,secret-scan,template-sync}.yml
+Dockerfile compose.yaml Makefile .pre-commit-config.yaml
+```
 
 ## License
 
-🐀 rodents is released under the MIT License. 
-
-
-## 🤝 Contributing
-
-Thank you for considering contributing to 🐀 rodents! We welcome any contributions that can help improve the project and make it even more useful.
-
-To contribute to 🐀 rodents, please follow these steps:
-
-1. Find an issue you want to work on [here](https://github.com/espin086/rodents/issues) and comment on issue stating your desire to work on it, wait for moderator response Or create an issue for a new feature and wait for moderator response.
-2. Fork the repository on GitHub.
-3. Clone your forked repository to your local machine.
-4. Create a new branch for your contribution.
-5. Make your changes and improvements to the codebase.
-6. Test your changes thoroughly.
-7. Commit and push your changes to your forked repository.
-8. Submit a pull request to the main repository.
-
-Please ensure that your code follows best practices and is well-documented. We appreciate detailed commit messages and clear explanations of the changes you have made.
-
-By contributing to 🐀 rodents, you agree to release your contributions under the MIT License.
+rodents is released under the [MIT License](LICENSE).

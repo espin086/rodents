@@ -1,0 +1,28 @@
+# Local run of the image. `docker compose run --rm app --version`
+# A container has no screen: the API answers, and `POST /start` returns 503.
+# HTTP adapter: `docker compose up api`, then `curl http://127.0.0.1:8000/healthz`
+# Local traces and metrics: `docker compose --profile observability up -d lgtm` (docs/OBSERVABILITY.md)
+services:
+  app:
+    build: .
+    image: espin086/rodents:local
+    command: ["--help"]
+
+  api:
+    build: .
+    image: espin086/rodents:local
+    # The container must bind all interfaces for the port mapping to reach it; the host side
+    # of the mapping stays on loopback.
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  # Local observability stack: collector, Tempo, Loki, Prometheus and Grafana in one container.
+  # Start it with `docker compose --profile observability up -d lgtm`. See docs/OBSERVABILITY.md.
+  lgtm:
+    profiles: [observability]
+    image: grafana/otel-lgtm:latest  # not pinned: pin a tag you have tested before relying on it
+    ports:
+      - "127.0.0.1:3000:3000"  # Grafana
+      - "127.0.0.1:4317:4317"  # OTLP over gRPC
+      - "127.0.0.1:4318:4318"  # OTLP over HTTP

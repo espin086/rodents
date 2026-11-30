@@ -1,26 +1,35 @@
-PACKAGE_DIR=./
+# Local parity with CI. `make check` is the whole PR gate.
+.PHONY: install hooks lint typecheck test build docker audit openspec harness check
 
 install:
-	pip install .
+	uv sync --locked --all-extras && uv run pre-commit install --hook-type pre-commit --hook-type pre-push
 
-clear-build:
-	rm -r build dist rodents.egg-info	
+hooks:
+	uv run pre-commit run --all-files --hook-stage pre-commit
+	uv run pre-commit run --all-files --hook-stage pre-push
 
-build: 
-	python -m build --sdist --wheel ${PACKAGE_DIR}
+lint:
+	uv run ruff check . && uv run ruff format --check .
+
+typecheck:
+	uv run mypy
 
 test:
-	test pytest
+	uv run pytest -m "not network" --cov --cov-report=term-missing --cov-fail-under=85
 
-deploy: build
-	twine upload --repository pypi ./dist/*
+build:
+	uv build && uv run twine check --strict dist/*
 
-.PHONY: help install clear-build build test deploy
+docker:
+	docker build -t espin086/rodents:local . && docker run --rm espin086/rodents:local --version
 
-help:
-	@echo "Available commands:"
-	@echo "  make install       Install the package"
-	@echo "  make clear-build   Remove build artifacts"
-	@echo "  make build         Build the package"
-	@echo "  make test          Run tests"
-	@echo "  make deploy        Deploy the package to PyPI"
+audit:
+	uv export --locked --no-dev --all-extras --no-emit-project --no-hashes -o requirements-audit.txt && uv run pip-audit --strict --disable-pip --no-deps -r requirements-audit.txt
+
+openspec:
+	openspec validate --all
+
+harness:
+	bash scripts/check-agent-links.sh
+
+check: lint typecheck test openspec harness
