@@ -56,6 +56,10 @@ never as a crash.
 - **THEN** the status card SHALL show it within a second, with no key pressed
 - **AND** the state SHALL be both a color and the card's border title
 
+#### Scenario: A late answer while the screen closes is dropped
+- **WHEN** a status refresh or a command result arrives after the cards are gone
+- **THEN** it SHALL be dropped and the app SHALL exit without an error
+
 #### Scenario: Invalid input is an error state, not a crash
 - **WHEN** a user starts with a setting that cannot be used
 - **THEN** the notice card SHALL show the message in the error state and nothing SHALL start

@@ -12,6 +12,7 @@ from textual import on, work
 from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.css.query import NoMatches
 from textual.screen import ModalScreen
 from textual.widgets import Button, Footer, Header, Input, Label, Static, Switch
 
@@ -237,14 +238,20 @@ class TuiApp(App[None]):
 
     def show_status(self, now: Status) -> None:
         """Put the status in its card. The state is a CSS class and the border title."""
-        card = self.query_one("#status", Static)
+        try:
+            card = self.query_one("#status", Static)
+        except NoMatches:  # a poll that lands while the screen is closing has nowhere to draw
+            return
         card.set_classes(f"card -{now.state}")
         card.border_title = now.title
         card.update(f"{now.summary}\n{now.detail}")
 
     def show_notice(self, text: str, state: str, title: str) -> None:
         """Put one result in the notice card. ``state`` is the CSS class that colors it."""
-        notice = self.query_one("#notice", Static)
+        try:
+            notice = self.query_one("#notice", Static)
+        except NoMatches:  # as in show_status: a late answer while the screen is closing
+            return
         notice.set_classes(f"card {state}")
         notice.border_title = title
         notice.update(text)

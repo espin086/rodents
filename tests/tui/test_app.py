@@ -201,6 +201,23 @@ def test_the_status_card_refreshes_on_its_own(desktop: FakeDesktop) -> None:
     _drive(steps)
 
 
+def test_a_late_answer_while_the_screen_closes_is_dropped() -> None:
+    """Scenario: A late answer while the screen closes is dropped.
+
+    The poll timer and a command can both answer after the cards are gone. On macOS CI that
+    raised ``NoMatches`` in the worker and failed the app on exit.
+    """
+
+    async def steps(app: TuiApp, pilot: Pilot[None]) -> None:
+        await pilot.pause()
+        await _card(app, "status").remove()
+        await _card(app, "notice").remove()
+        app.show_status(status())
+        app.show_notice("late", "-ok", "Done")
+
+    _drive(steps)
+
+
 def test_no_desktop_is_an_error_card_and_the_app_keeps_running() -> None:
     """Scenario: A machine without a desktop refuses to start."""
 
