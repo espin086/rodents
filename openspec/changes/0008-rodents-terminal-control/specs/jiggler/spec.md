@@ -88,10 +88,6 @@ returning the status, all driving one jiggler per process.
 - **WHEN** `configure()` is called while the jiggler is started
 - **THEN** actions chosen after it SHALL follow the new settings without a restart
 
-#### Scenario: Every surface drives the same jiggler
-- **WHEN** the HTTP API or the MCP server configures, starts, toggles and stops
-- **THEN** `status()` in the same process SHALL report each change
-
 ### Requirement: A desktop that cannot be driven is reported, not a crash
 
 Desktop libraries SHALL be imported only in `data/adapters/`, on first use, and every failure
@@ -100,8 +96,7 @@ SHALL surface as `DesktopError`.
 #### Scenario: A machine without a desktop refuses to start
 - **WHEN** `start()` runs where the pointer cannot be controlled
 - **THEN** it SHALL raise `DesktopError` and the state SHALL stay `stopped`
-- **AND** the CLI SHALL exit 4, HTTP SHALL answer 503, MCP SHALL return a tool error and the
-  terminal UI SHALL show the message in its notice card
+- **AND** the CLI SHALL exit 4 and the terminal UI SHALL show the message in its notice card
 
 #### Scenario: A failure on the desktop stops the jiggler and is reported
 - **WHEN** an action fails while the jiggler is started

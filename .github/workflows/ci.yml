@@ -133,9 +133,7 @@ jobs:
       - name: Stage 2, run locally
         run: |
           test "$(uv run python -c "import rodents; print(rodents.status().summary)")" = "Not moving the mouse."
-          uv run rodents serve --port 8000 &
-          for _ in $(seq 1 20); do curl -sf http://127.0.0.1:8000/healthz && break; sleep 1; done
-          test "$(curl -s http://127.0.0.1:8000/healthz)" = '{"status":"ok"}'
+          uv run rodents tui --help
 
   spec:
     name: OpenSpec validates

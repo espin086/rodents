@@ -19,31 +19,19 @@ def _git_source() -> str:
     return f"git+{urls['Source']}"
 
 
-def test_mcp_doc_names_the_real_console_script() -> None:
-    project = _project()
-    scripts = project["scripts"]
-    assert isinstance(scripts, dict)
-    (cli,) = scripts
-    spec = f"{project['name']}[mcp] @ {_git_source()}"
-    doc = (ROOT / "docs" / "MCP.md").read_text()
-    assert f'uvx --from "{spec}" {cli} mcp' in doc
-    assert f'"args": ["--from", "{spec}", "{cli}", "mcp"]' in doc
-
-
 def test_readme_lists_every_install_path() -> None:
     readme = (ROOT / "README.md").read_text()
     name = _project()["name"]
     git = _git_source()
     for command in (
         f'uv tool install "{name}[all] @ {git}"',
-        f'uvx --from "{name}[mcp] @ {git}"',
         f'pip install "{name}[all] @ {git}"',
         f'uv tool install "{name}[all]"',
         f"brew install espin086/tap/{name}",
         f"docker run --rm espin086/{name}",
     ):
         assert command in readme, command
-    for extra in ("`api`", "`mcp`", "`tui`", "`all`"):
+    for extra in ("`otel`", "`tui`", "`all`"):
         assert extra in readme
     releasing = (ROOT / "docs" / "RELEASING.md").read_text()
     assert "BREW_TAP_TOKEN" in releasing
@@ -112,5 +100,5 @@ def test_quickstart_stages_and_proof_commands() -> None:
         assert last_block[0] == "text" and last_block[1].strip(), title
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
     assert "quickstart:" in ci
-    for command in ("uv sync --locked --all-extras", "rodents.status().summary", "/healthz"):
+    for command in ("uv sync --locked --all-extras", "rodents.status().summary"):
         assert command in text and command in ci, command

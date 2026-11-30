@@ -3,7 +3,7 @@
 `rodents tui` opens a full-screen terminal app built on
 [Textual](https://textual.textualize.io/). It is the main way to run rodents: set the options,
 start and stop with a key, and watch the status. It calls the same public functions as the
-CLI, the HTTP API and the MCP server.
+command line.
 
 Why a screen: a form with visible state and key hints is easier to trust than a list of flags
 for a tool that takes over your pointer. You can see at a glance whether it is moving, and one

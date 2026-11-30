@@ -44,9 +44,9 @@ without restarting it.
   shared jiggler. `foreground.py`: the loop behind `rodents run`.
 - **Drivers.** `data/desktop.py` is the `Desktop` protocol; `data/adapters/` holds the
   PyAutoGUI and `keyboard` drivers, imported on first use.
-- **Adapters.** `tui/` is the settings form with keys; `cli/` gains `run`; `rest/` gains
-  `/status`, `/config`, `/start`, `/stop`, `/toggle`; `mcp_server/` exposes the five functions.
-  The example `greet` is removed from all of them.
+- **Adapters.** `tui/` is the settings form with keys; `cli/` gains `run`. The template's
+  `rest/` and `mcp_server/` adapters, their `api` and `mcp` extras, the `serve` and `mcp`
+  commands and `docs/MCP.md` are removed: the maintainer does not want them in rodents.
 - **Packaging.** `pyproject.toml` with hatchling, version 0.1.0, Python 3.11 or newer. Textual
   is a base dependency, because the screen is the main way to run rodents. `numpy` is dropped.
 
@@ -56,7 +56,10 @@ without restarting it.
   registry) is where persistence belongs.
 - A global hotkey inside the terminal UI. `rodents run` keeps it.
 - Controlling a jiggler in another process. Each surface drives the jiggler of its own process.
-- Removing the HTTP, MCP or Docker surfaces the template ships. They stay thin and optional.
+- An HTTP API or an MCP server. Removed on the maintainer's decision; the library and the
+  two adapters are the whole surface.
+- Removing the Docker image and its release job. A container cannot move a pointer, so the
+  image is only a packaging check; taking it out of the pipeline is a separate change.
 - Publishing 0.1.0. The release workflow does that when the maintainer enables it.
 
 ## Behaviour changes from 0.0.9

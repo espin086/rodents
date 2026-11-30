@@ -4,7 +4,7 @@
 
 ## Symptom
 
-Users report a failure, a release job fails, or a health check stops answering.
+Users report a failure, a release job fails, or rodents stops with an error.
 
 ## Impact
 
@@ -16,10 +16,9 @@ State who is affected and since when, with an absolute time and time zone.
 rodents --version
 gh run list --limit 5
 git log --oneline -5
-curl -s http://127.0.0.1:8000/healthz
 ```
 
-A healthy service prints `{"status":"ok"}`. A failed run in `gh run list` names the workflow to open.
+A failed run in `gh run list` names the workflow to open.
 
 ## Fix
 

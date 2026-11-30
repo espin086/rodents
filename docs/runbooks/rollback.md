@@ -7,12 +7,12 @@ rollback comes with change 0004.
 
 ## Symptom
 
-The version just deployed fails its health check or breaks a caller, and the previous version
+The version just deployed does not start or does not move the pointer, and the previous version
 worked.
 
 ## Impact
 
-Callers see errors until the previous version runs again.
+The screen can go idle until the previous version runs again.
 
 ## Check
 
@@ -34,7 +34,7 @@ Container path (needs Docker):
 
 1. `git switch --detach <previous-commit-or-tag>`
 2. `make docker`
-3. `docker compose up api`
+3. `docker compose run --rm app --version`
 
 Then open an issue to fix forward on a branch. Do not commit to `main`.
 
@@ -44,8 +44,7 @@ Then open an issue to fix forward on a branch. Do not commit to `main`.
 rodents --version
 ```
 
-The output is the previous version's number, and `curl -s http://127.0.0.1:8000/healthz`
-returns `{"status":"ok"}` once `serve` runs.
+The output is the previous version's number.
 
 ## Escalate
 

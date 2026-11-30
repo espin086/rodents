@@ -1,8 +1,7 @@
 # rodents
 
 A mouse jiggler on `espin086/project-template`. Pure logic in `src/rodents/core/`, the public
-API at the package root, four thin adapters: `cli/`, `rest/` (extra `api`), `mcp_server/` (extra `mcp`),
-`tui/` (colors only in `tui/theme.py`, practices in `docs/TUI.md`). The jiggler thread is `engine.py`; `service.py` holds the public
+API at the package root, two thin adapters: `cli/` and `tui/` (colors only in `tui/theme.py`, practices in `docs/TUI.md`). The jiggler thread is `engine.py`; `service.py` holds the public
 functions (`configure`, `start`, `stop`, `toggle`, `status`) over one shared jiggler. Desktop
 drivers sit behind a `Protocol` in `data/`; only `data/adapters/` imports `pyautogui` or
 `keyboard`. Tests never touch the real desktop: `tests/conftest.py` installs a fake one.

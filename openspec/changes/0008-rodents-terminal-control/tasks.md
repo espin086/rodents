@@ -19,12 +19,14 @@ proves it.
       Test: `tests/test_cli.py`, `tests/test_foreground.py`.
 - [x] **6. Terminal UI.** Status card, settings form, notice card, keys, help.
       Test: every test in `tests/tui/test_app.py`; `tests/tui/test_theme.py` unchanged.
-- [x] **7. HTTP and MCP.** Five routes and five tools over the public functions.
-      Test: `tests/rest/test_app.py`, `tests/mcp_server/test_server.py`, both `test_tracing.py`.
+- [x] **7. No HTTP, no MCP.** Remove `rest/`, `mcp_server/`, the `serve` and `mcp` commands,
+      the `api` and `mcp` extras and `docs/MCP.md`.
+      Test: `tests/test_packaging.py::test_extras_are_otel_tui_all`,
+      `tests/architecture/test_adapters.py` (two adapter files).
 - [x] **8. Architecture.** Exemptions for the data types; `core/` may not import the engine,
       threads or the drivers.
       Test: `tests/architecture/test_adapters.py`, `tests/architecture/test_layering.py`.
-- [x] **9. Docs.** README, QUICKSTART, `docs/TUI.md`, `docs/MCP.md`, screenshots, CHANGELOG 0.1.0.
+- [x] **9. Docs.** README, QUICKSTART, `docs/TUI.md`, screenshots, CHANGELOG 0.1.0.
       Test: `tests/test_readme.py`, `tests/test_docs.py`, `scripts/check_md_links.py`.
 - [ ] **10. Issue.** Open the GitHub issue this change closes and put its link in
       `proposal.md` before the pull request. Not done: no pull request was asked for yet.

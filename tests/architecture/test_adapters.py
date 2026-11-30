@@ -13,8 +13,6 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "rodents"
 PKG = "rodents"
 ADAPTER_FILES = [
     SRC / "cli" / "main.py",
-    SRC / "rest" / "app.py",
-    SRC / "mcp_server" / "server.py",
     SRC / "tui" / "app.py",
 ]
 PRESENT = [p for p in ADAPTER_FILES if p.exists()]

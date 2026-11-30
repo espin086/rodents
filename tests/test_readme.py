@@ -62,8 +62,6 @@ def test_no_static_status_claims() -> None:
 TOOLING = {
     "Python": ("pyproject.toml", "requires-python"),
     "uv": ("uv.lock", "version"),
-    "FastAPI": ("pyproject.toml", "fastapi"),
-    "MCP": ("pyproject.toml", '"mcp>='),
     "Typer": ("pyproject.toml", "typer"),
     "Textual": ("pyproject.toml", '"textual>='),
     "Docker": ("Dockerfile", "FROM"),

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "rodents"
 dynamic = ["version"]
-description = "Keeps a computer awake with human-looking mouse moves and tab switches, controlled from a terminal UI, a CLI, an HTTP API or an MCP server."
+description = "Keeps a computer awake with human-looking mouse moves and tab switches, controlled from a terminal UI or the command line."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -32,13 +32,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-api = [
-  "fastapi>=0.115",
-  "uvicorn>=0.30",
-]
-mcp = [
-  "mcp>=2.0",
-]
 tui = [
   "textual>=8.2",
 ]
@@ -46,16 +39,14 @@ otel = [
   "opentelemetry-api>=1.45",
   "opentelemetry-sdk>=1.45",
   "opentelemetry-exporter-otlp>=1.45",
-  "opentelemetry-instrumentation-fastapi>=0.66b0",
 ]
 all = [
-  "rodents[api,mcp,otel,tui]",
+  "rodents[otel,tui]",
 ]
 
 [dependency-groups]
 dev = [
   "hatchling>=1.27",
-  "httpx2>=2.0",
   "pytest>=9.1.1",
   "pytest-cov>=7.1.0",
   "ruff>=0.16.9",

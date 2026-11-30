@@ -19,8 +19,6 @@ rodents tui             # the terminal screen: Ctrl+R starts, Ctrl+S stops
 ![uv](https://img.shields.io/badge/uv-DE5FE9?logo=uv&logoColor=white)
 ![Textual](https://img.shields.io/badge/Textual-3F4FD9)
 ![Typer](https://img.shields.io/badge/Typer-000000?logo=typer&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![MCP](https://img.shields.io/badge/MCP-000000?logo=modelcontextprotocol&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?logo=opentelemetry&logoColor=white)
 ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black)
@@ -34,7 +32,7 @@ rodents tui             # the terminal screen: Ctrl+R starts, Ctrl+S stops
 browser to the front. Come back to the terminal and press Ctrl+S to stop. Add `--light` for
 the light theme.
 
-![The terminal UI in the dark theme](docs/assets/tui-dark.svg)
+![rodents running: the status card reads Active, with the action count and the last action](docs/assets/tui-dark.svg)
 
 | Key | Does |
 |---|---|
@@ -53,10 +51,23 @@ how many actions it has made and what the last one was. A setting that cannot be
 in red and nothing starts. The colors and the rules behind the screen are in
 [docs/TUI.md](docs/TUI.md).
 
+### What you will see
+
+| | |
+|---|---|
+| **When it opens.** Stopped, with the default settings in the form. | **Outside working hours.** Started, but waiting: nothing moves until the window opens. |
+| ![The screen as it opens: stopped, default settings](docs/assets/tui-stopped.svg) | ![Started outside working hours: the status card reads Waiting](docs/assets/tui-waiting.svg) |
+| **A setting that cannot be used.** The reason is shown in red and nothing starts. | **F1.** Every key, over the page. Escape closes it. |
+| ![A start time of 9am is refused in the notice card](docs/assets/tui-error.svg) | ![The key list opened with F1](docs/assets/tui-help.svg) |
+
+`rodents tui --light`, or Ctrl+T at any time, switches to the light theme:
+
+![The same screen in the light theme](docs/assets/tui-light.svg)
+
 ## Settings
 
-The same settings are fields in the terminal UI, options of `rodents run`, the body of
-`PUT /config` and the arguments of `rodents.configure()`.
+The same settings are fields in the terminal UI, options of `rodents run` and the arguments of
+`rodents.configure()`.
 
 | Setting | `rodents run` option | Default | Meaning |
 |---|---|---|---|
@@ -88,17 +99,18 @@ movement while another window has the focus. The hotkey needs elevated rights on
 Linux; when it cannot be bound, `run` says so and carries on. `--no-hotkey` skips it. The old
 option names with underscores (`--delay_mean`) still work.
 
-| Surface | What it is | Try it |
-|---|---|---|
-| Terminal UI | Textual app with a dark and a light theme | `rodents tui` |
-| CLI | Typer command line | `rodents run --any-hour` |
-| Library | `configure`, `start`, `stop`, `toggle`, `status` in `rodents` | `python -c "import rodents; print(rodents.status().summary)"` |
-| HTTP API | FastAPI adapter, loopback by default (extra `api`) | `rodents serve`, then `curl -s -X POST http://127.0.0.1:8000/start` |
-| MCP server | One tool per public function, over stdio (extra `mcp`) | [docs/MCP.md](docs/MCP.md) |
-| Tracing | OpenTelemetry spans and metrics, off until an endpoint is set (extra `otel`) | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) |
+rodents is also a small library. The terminal UI and the command line call these five
+functions and nothing else:
 
-Every surface drives the same jiggler in its own process: the HTTP API and the MCP server move
-the pointer of the machine they run on.
+```python
+import rodents
+
+rodents.configure(delay_mean=10, working_hours_only=False)
+rodents.start()
+print(rodents.status().summary)   # Moving the mouse at any hour.
+rodents.toggle()                  # stops; call it again to start
+rodents.stop()
+```
 
 ## Install
 
@@ -106,23 +118,22 @@ rodents needs a graphical session. On macOS, allow your terminal under System Se
 Privacy & Security, Accessibility, or the pointer will not move. PyAutoGUI's fail-safe stays
 on: fling the pointer into a corner of the screen and rodents stops with an error.
 
-`pip install rodents` includes the terminal UI. The other adapters are optional extras: `api`
-for `serve`, `mcp` for the MCP server, `otel` for tracing, `all` for everything (`tui` is kept
-as an extra name and adds nothing). Without its extra a command exits 3 and prints the install
-line.
+`pip install rodents` includes the terminal UI. One extra is optional: `otel`, for
+[OpenTelemetry tracing](docs/OBSERVABILITY.md), off until you set an endpoint. `all` installs
+it too, and `tui` is kept as an extra name that adds nothing.
 
 | Path | Command | Works |
 |---|---|---|
 | pip, from PyPI | `pip install rodents` | versions up to 0.0.9 now; this version after its release |
 | uv tool, from PyPI | `uv tool install "rodents[all]"` | after the next release |
 | uv tool, from GitHub | `uv tool install "rodents[all] @ git+https://github.com/espin086/rodents"` | now |
-| uvx, no install | `uvx --from "rodents[mcp] @ git+https://github.com/espin086/rodents" rodents mcp` | now |
+| uvx, no install | `uvx --from "rodents @ git+https://github.com/espin086/rodents" rodents tui` | now |
 | pip, from GitHub | `pip install "rodents[all] @ git+https://github.com/espin086/rodents"` | now |
 | Homebrew | `brew install espin086/tap/rodents` | after a release with `BREW_TAP` set |
 | Docker | `docker run --rm espin086/rodents --version` | after a release with registry secrets set |
 
-A container has no screen, so the image is useful for `--version` and for trying the HTTP API;
-`start` answers 503 there. Release setup is in [docs/RELEASING.md](docs/RELEASING.md).
+A container has no screen, so the image cannot move a pointer; it only proves the package
+installs. Release setup is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## 🚨 Disclaimer
 
@@ -134,7 +145,7 @@ for misuse of, or damage caused by, this tool.
 
 - [QUICKSTART](QUICKSTART.md) from a clone to a running screen
 - [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md)
-- [Terminal UI](docs/TUI.md), [MCP server](docs/MCP.md), [Observability](docs/OBSERVABILITY.md), [Releasing](docs/RELEASING.md)
+- [Terminal UI](docs/TUI.md), [Observability](docs/OBSERVABILITY.md), [Releasing](docs/RELEASING.md)
 - [Runbooks](docs/runbooks/README.md) and the [project home page](site/index.html)
 
 ## Contributing
@@ -164,8 +175,8 @@ Find or open an [issue](https://github.com/espin086/rodents/issues) first; the f
 
 ```
 src/rodents/   core/ (pure logic)  engine.py service.py (the jiggler)  data/ (desktop drivers)
-               cli/ rest/ mcp_server/ tui/ (thin adapters)  __about__.py (version)
-tests/         core, data, engine, cli, rest, mcp_server, tui, architecture, packaging and gate contracts
+               cli/ tui/ (thin adapters)  __about__.py (version)
+tests/         core, data, engine, cli, tui, architecture, packaging and gate contracts
 openspec/      config.yaml, project.md, changes/, specs/
 context-lake/  optional folder for design decisions (empty)
 .claude/       settings.json, hooks/, agents/, skills/, rules/  (see docs/HARNESS.md)

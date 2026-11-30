@@ -24,13 +24,7 @@ ENDPOINT_VARS = ("OTEL_EXPORTER_OTLP_ENDPOINT", "OTEL_EXPORTER_OTLP_TRACES_ENDPO
 ALLOWED_ATTRIBUTES = frozenset(
     {
         "cli.command",
-        "mcp.tool",
         "tui.action",
-        "http.method",
-        "http.request.method",
-        "http.route",
-        "http.status_code",
-        "http.response.status_code",
         "surface",
         "outcome",
         "error.type",
@@ -303,34 +297,3 @@ def span(
             surface = (attributes or {}).get("surface")
             if surface:
                 record_measurement(str(surface), outcome, time.perf_counter() - started)
-
-
-def instrument_app(app: Any) -> None:
-    """Trace each request of a FastAPI app as ``http.<METHOD> <route>``, continuing traceparent."""
-    if not enabled():
-        return
-    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-
-    def rename(request_span: Any, _scope: Any) -> None:
-        name = getattr(request_span, "name", None)
-        if name and request_span.is_recording():
-            request_span.update_name(f"http.{name}")
-
-    async def measure(request: Any, call_next: Any) -> Any:
-        started = time.perf_counter()
-        outcome = "error"
-        try:
-            response = await call_next(request)
-            outcome = "error" if response.status_code >= 500 else "ok"
-            return response
-        finally:
-            record_measurement("http", outcome, time.perf_counter() - started)
-
-    app.middleware("http")(measure)
-
-    FastAPIInstrumentor.instrument_app(
-        app,
-        server_request_hook=rename,
-        tracer_provider=_state.tracer_provider,
-        exclude_spans=["send", "receive"],
-    )

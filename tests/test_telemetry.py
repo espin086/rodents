@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from rodents import telemetry
+from rodents import configure, telemetry
 
 pytest.importorskip("opentelemetry.sdk")
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader
@@ -120,27 +120,17 @@ def _points(reader: Any, metric: str) -> dict[str, int]:
 def test_duration_histogram_per_surface(
     spans: InMemorySpanExporter, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import anyio
-    from fastapi.testclient import TestClient
-    from mcp import Client
     from typer.testing import CliRunner
 
     from rodents.cli.main import app
-    from rodents.mcp_server.server import build_server
-    from rodents.rest.app import create_app
 
     _no_watch(monkeypatch)
     CliRunner().invoke(app, ["run"])
-    TestClient(create_app()).get("/healthz")
-
-    async def call() -> None:
-        async with Client(build_server()) as client:
-            await client.call_tool("status", {})
-
-    anyio.run(call)
+    with telemetry.span("tui.start", {"surface": "tui", "tui.action": "start"}):
+        pass
     reader = spans.metric_reader  # type: ignore[attr-defined]
-    assert _points(reader, "rodents.duration") == {"cli": 1, "http": 1, "mcp": 1}
-    assert _points(reader, "rodents.requests") == {"cli": 1, "http": 1, "mcp": 1}
+    assert _points(reader, "rodents.duration") == {"cli": 1, "tui": 1}
+    assert _points(reader, "rodents.requests") == {"cli": 1, "tui": 1}
 
 
 def test_log_record_carries_active_trace_ids(
@@ -176,31 +166,17 @@ def test_sentinel_secret_never_exported(
     caplog: pytest.LogCaptureFixture,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import anyio
-    from fastapi.testclient import TestClient
-    from mcp import Client
     from typer.testing import CliRunner
 
     from rodents.cli.main import app
-    from rodents.mcp_server.server import build_server
-    from rodents.rest.app import create_app
 
     monkeypatch.setenv("API_TOKEN", SENTINEL)
     CliRunner().invoke(app, ["run", "--start-time", SENTINEL])
-    client = TestClient(create_app())
-    client.put(
-        f"/config?token={SENTINEL}",
-        json={"start_time": SENTINEL},
-        headers={"authorization": f"Bearer {SENTINEL}"},
-    )
-    client.get(f"/healthz?api_key={SENTINEL}", headers={"x-api-key": SENTINEL})
-
-    async def call() -> None:
-        async with Client(build_server()) as c:
-            await c.call_tool("configure", {"start_time": SENTINEL})
-            await c.call_tool("configure", {"delay_mean": SENTINEL})
-
-    anyio.run(call)
+    with (
+        pytest.raises(ValueError),
+        telemetry.span("tui.apply", {"surface": "tui", "tui.action": "apply"}),
+    ):
+        configure(delay_mean=SENTINEL)
     text = _all_exported_text(spans, caplog)
     assert SENTINEL not in text
     assert SENTINEL[-4:] not in text

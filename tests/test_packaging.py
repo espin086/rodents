@@ -114,10 +114,10 @@ def test_dev_tools_are_a_dependency_group_not_an_extra(wheel_metadata: str) -> N
     assert "Provides-Extra: dev" not in wheel_metadata
 
 
-def test_extras_are_api_mcp_tui_all(wheel_metadata: str) -> None:
+def test_extras_are_otel_tui_all(wheel_metadata: str) -> None:
     extras = re.findall(r"^Provides-Extra: (.+)$", wheel_metadata, re.M)
-    assert sorted(extras) == ["all", "api", "mcp", "otel", "tui"]
-    for dep in ("fastapi", "uvicorn", "mcp", "textual"):
+    assert sorted(extras) == ["all", "otel", "tui"]
+    for dep in ("textual", "opentelemetry-sdk"):
         assert re.search(rf"^Requires-Dist: {dep}>=[^;]+; extra == 'all'$", wheel_metadata, re.M)
 
 

@@ -21,9 +21,7 @@ terminal UI. Needs Python 3.11 or newer.
 - Public Python API: `rodents.configure()`, `start()`, `stop()`, `toggle()` and `status()`.
 - Two settings: "only in working hours" (`--any-hour` turns it off) and "switch browser tabs"
   (`--no-tabs` turns it off).
-- HTTP API (`rodents serve`, extra `api`) and MCP server (`rodents mcp`, extra `mcp`) over the
-  same five functions. Both bind or run locally and move the pointer of their own machine.
-- Optional OpenTelemetry tracing (extra `otel`), a Docker image, and the template's gates: CI,
+- Optional OpenTelemetry tracing (extra `otel`), and the template's gates: CI,
   CodeQL, pre-commit hooks, OpenSpec-gated changes and a version-gated release workflow.
 
 ### Changed

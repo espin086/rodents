@@ -1,7 +1,7 @@
 """rodents keeps a computer awake with human-looking mouse moves and tab switches.
 
 The package root is the public Python API. Everything in ``__all__`` is supported;
-the CLI, HTTP, MCP and terminal UI adapters call these names and nothing deeper.
+the command line and the terminal UI call these names and nothing deeper.
 
     import rodents
     rodents.configure(delay_mean=10, working_hours_only=False)

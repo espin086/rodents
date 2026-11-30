@@ -236,9 +236,9 @@ def test_startup_budget_under_150_lines(repo: Path) -> None:
     total = len(agents.splitlines()) + len(claude.splitlines()) + len(hook.splitlines())
     assert total < 150, f"startup text is {total} lines"
     head = " ".join(agents.splitlines()[:4])
-    assert all(name in head for name in ("cli/", "rest/", "mcp_server/"))
+    assert all(name in head for name in ("cli/", "tui/"))
     layering = (REPO_ROOT / ".claude" / "rules" / "layering.md").read_text()
-    assert all(name in layering for name in ("cli/", "rest/", "mcp_server/"))
+    assert all(name in layering for name in ("cli/", "tui/"))
 
 
 FORMATTER_FILES = [

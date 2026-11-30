@@ -10,18 +10,17 @@ nothing is sent.
 
 ## See a trace locally
 
-Three commands. The first needs Docker and starts one container (Grafana, Tempo, Loki, Prometheus
-and an OpenTelemetry collector). The other two run the app on your machine.
+Two commands, then Ctrl+C. The first needs Docker and starts one container (Grafana, Tempo, Loki, Prometheus
+and an OpenTelemetry collector). The second runs rodents on your machine.
 
 ```bash
 docker compose --profile observability up -d lgtm
-OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run rodents serve --port 8000
-curl -s http://127.0.0.1:8000/healthz
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run rodents run --any-hour --no-hotkey
 ```
 
 Then open <http://127.0.0.1:3000> (Grafana; the stack's default login is `admin` / `admin`, and the
 port is bound to loopback only). In Explore, pick the Tempo data source, search for service
-`rodents`, and open the span `http.GET /healthz`. Metrics are in the Prometheus data
+`rodents`, and open the span `cli.run`. Metrics are in the Prometheus data
 source as `rodents_requests_total` and `rodents_duration_seconds`.
 
 Stop the stack with `docker compose --profile observability down`.
@@ -30,13 +29,11 @@ Stop the stack with `docker compose --profile observability down`.
 
 | Surface | Span | Notes |
 |---|---|---|
-| CLI | `cli.run` | one per command, covering the settings check and the start, not the hours it then runs; `serve` and `mcp` are traced per request and per tool call instead |
-| HTTP | `http.<METHOD> <route>` | an incoming `traceparent` header is continued |
-| MCP | `mcp.<tool>` | tool arguments are not recorded |
+| CLI | `cli.run` | one per command, covering the settings check and the start, not the hours it then runs |
 | Terminal UI | `tui.<action>` | one per action; what the user typed is not recorded |
 
 - Metrics: a counter `rodents.requests` and a histogram `rodents.duration`,
-  labeled `surface` (`cli`, `http`, `mcp`, `tui`) and `outcome` (`ok`, `error`).
+  labeled `surface` (`cli`, `tui`) and `outcome` (`ok`, `error`).
 - Logs: each record gets `trace_id` and `span_id` (empty outside a span). Add them to your log
   format to jump from a log line to its trace.
 - An exception sets the span to ERROR and is recorded once. For `ValueError`, `TypeError`,

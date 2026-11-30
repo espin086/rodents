@@ -119,41 +119,6 @@ def test_run_without_a_desktop_exits_4(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "cannot control this desktop" in result.output
 
 
-def test_serve_defaults_to_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[dict[str, object]] = []
-    monkeypatch.setattr("uvicorn.run", lambda app, **kw: calls.append({"app": app, **kw}))
-    result = runner.invoke(app, ["serve"])
-    assert result.exit_code == 0
-    assert calls[0]["host"] == "127.0.0.1"
-    assert calls[0]["port"] == 8000
-
-
-def test_serve_passes_host_and_port(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[dict[str, object]] = []
-    monkeypatch.setattr("uvicorn.run", lambda app, **kw: calls.append(kw))
-    result = runner.invoke(app, ["serve", "--host", "0.0.0.0", "--port", "9000"])  # noqa: S104
-    assert result.exit_code == 0
-    assert calls[0] == {"host": "0.0.0.0", "port": 9000}  # noqa: S104
-
-
-def test_serve_without_api_extra_exits_3_with_install_line(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setitem(sys.modules, "uvicorn", None)
-    result = runner.invoke(app, ["serve"])
-    assert result.exit_code == 3
-    assert 'uv tool install "rodents[api]"' in result.output
-    assert 'pip install "rodents[api]"' in result.output
-
-
-def test_mcp_without_extra_exits_3_with_install_line(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(sys.modules, "rodents.mcp_server.server", None)
-    result = runner.invoke(app, ["mcp"])
-    assert result.exit_code == 3
-    assert 'uv tool install "rodents[mcp]"' in result.output
-    assert 'pip install "rodents[mcp]"' in result.output
-
-
 def test_tui_without_extra_exits_3_with_install_line(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario: The extra is missing."""
     monkeypatch.setitem(sys.modules, "rodents.tui.app", None)

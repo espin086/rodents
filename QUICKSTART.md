@@ -50,19 +50,6 @@ Ctrl+S stops, F1 lists the keys and Ctrl+Q quits. On macOS the pointer moves onl
 terminal is allowed under Privacy & Security, Accessibility. The screen is described in
 [docs/TUI.md](docs/TUI.md).
 
-To check the HTTP adapter instead, start it and ask for its health:
-
-```bash
-uv run rodents serve --port 8000
-curl -s http://127.0.0.1:8000/healthz
-```
-
-Expected output of `curl`:
-
-```text
-{"status":"ok"}
-```
-
 ## Stage 3: See a trace
 
 Needs Docker for the local Grafana stack, and the `otel` extra (already installed by the
@@ -70,15 +57,14 @@ Needs Docker for the local Grafana stack, and the `otel` extra (already installe
 
 ```bash
 docker compose --profile observability up -d lgtm
-OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run rodents serve --port 8000
-curl -s http://127.0.0.1:8000/healthz
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run rodents run --any-hour --no-hotkey
 ```
 
-Expected output of `curl`:
+Press Ctrl+C after the first line. Expected output:
 
 ```text
-{"status":"ok"}
+Active: Moving the mouse at any hour. 0 actions so far.
 ```
 
 Then open <http://127.0.0.1:3000>, go to Explore, choose the Tempo data source and find the span
-`http.GET /healthz` for service `rodents`.
+`cli.run` for service `rodents`.

@@ -13,7 +13,10 @@ context-lake
 QUICKSTART.md
 AGENTS.md
 docs/TUI.md
-docs/MCP.md
+docs/OBSERVABILITY.md
+docs/runbooks/
+compose.yaml
+.claude/rules/layering.md
 docs/assets/
 site/
 images/

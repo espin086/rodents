@@ -2,8 +2,7 @@
 
 ## One jiggler per process, functions at the root
 
-The template's adapters each expose every public callable, and the MCP adapter makes one tool
-per function. So the public API is five functions, not a class: `configure`, `start`, `stop`,
+Every adapter exposes every public callable, so the public API is five functions, not a class: `configure`, `start`, `stop`,
 `toggle`, `status`. They drive one shared `Jiggler`, built on first use in `service.py`. A
 process has one pointer, so one jiggler is the honest model. `service.install()` swaps it;
 `tests/conftest.py` uses that to give every test a fake desktop.
@@ -41,11 +40,17 @@ a field with a typo cannot block it.
 
 A driver error in the loop (PyAutoGUI's corner fail-safe, a lost display) ends the thread and
 is kept as the `error` state until the next start. `start()` on a machine without a desktop
-raises `DesktopError`: exit 4 on the CLI, 503 over HTTP, a tool error over MCP, a red notice
-card in the terminal UI.
+raises `DesktopError`: exit 4 on the CLI and a red notice card in the terminal UI.
 
 ## Kept from the template unchanged
 
 The harness, hooks, gates, release pipeline, telemetry module, themes and stylesheet rules.
 Template-only tests (`test_rename.py`, `test_unification_table.py`) are removed with the
 script and the claim they checked.
+
+## No HTTP API, no MCP server
+
+The first pass kept the template's `rest/` and `mcp_server/` adapters. The maintainer asked for
+them to go: a mouse jiggler is driven by the person at the machine, and a network or agent
+surface that moves the pointer is reach nobody asked for. The telemetry module loses its
+FastAPI hook and the `http.*` and `mcp.tool` attributes with them.

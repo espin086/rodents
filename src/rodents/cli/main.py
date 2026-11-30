@@ -97,24 +97,6 @@ def run(
 
 
 @app.command()
-def serve(
-    host: str = typer.Option("127.0.0.1", help="Interface to bind. Loopback by default."),
-    port: int = typer.Option(8000, help="Port to listen on."),
-) -> None:
-    """Run the HTTP adapter with uvicorn (needs the api extra)."""
-    uvicorn = _need("api", "uvicorn")
-    rest = _need("api", "rodents.rest.app")
-    uvicorn.run(rest.create_app(), host=host, port=port)
-
-
-@app.command()
-def mcp() -> None:
-    """Run the MCP server over stdio (needs the mcp extra)."""
-    server = _need("mcp", "rodents.mcp_server.server")
-    server.build_server().run("stdio")
-
-
-@app.command()
 def tui(
     light: bool = typer.Option(False, "--light", help="Start in the light theme."),
 ) -> None:

@@ -47,13 +47,6 @@ def test_dockerfile_uses_uv_sync_locked_and_no_pip() -> None:
     assert "USER 10001:10001" in dockerfile.split("AS runtime", 1)[1]
 
 
-def test_compose_api_service_binds_explicitly() -> None:
-    compose = (REPO_ROOT / "compose.yaml").read_text()
-    api = compose.split("\n  api:", 1)[1]
-    assert '["serve", "--host", "0.0.0.0", "--port", "8000"]' in api
-    assert '"127.0.0.1:8000:8000"' in api, "publish on host loopback only"
-
-
 def _workflows() -> dict[str, dict[object, object]]:
     import yaml
 

@@ -15,7 +15,7 @@ starts at `0008`.
 | Design decisions, rules, templates (shared across projects) | `context-lake/` (optional folder, empty in the template) |
 | Specs and changes for this repo | `openspec/` |
 | Agent harness (hooks, agents, skills, rules) | `AGENTS.md`, linked `.agents/` skills/rules, Claude-specific runtime in `.claude/` |
-| Package | `src/rodents/` (`core/` pure; `engine.py` and `service.py` the jiggler; `data/` desktop drivers; `cli/`, `rest/`, `mcp_server/` and `tui/` adapters) |
+| Package | `src/rodents/` (`core/` pure; `engine.py` and `service.py` the jiggler; `data/` desktop drivers; `cli/` and `tui/` adapters) |
 | Gates | `.github/workflows/{ci,pr-gates,claude-review,codeql}.yml` |
 | Release | `.github/workflows/release.yml`, `docs/RELEASING.md` |
 | Settings, doctor, secrets (planned) | `src/<pkg>/{settings,config,doctor}.py`, `secrets/` — change 0003 |
