@@ -7,6 +7,10 @@ PyPI publishes that version (see `docs/RELEASING.md`).
 
 ## [Unreleased]
 
+### Changed
+
+- README rewritten value first: why it matters, what you can do with it, then setup (#26).
+
 ## [0.1.0] - 2026-11-30
 
 rodents moves onto [project-template](https://github.com/espin086/project-template) and gains a
