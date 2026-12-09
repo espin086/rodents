@@ -36,6 +36,15 @@ def test_first_screen_order() -> None:
     assert "Deploy to" not in README, "rodents drives a desktop; there is nothing to deploy"
 
 
+def test_value_sentence_short_and_outcomes_table_has_no_function_names() -> None:
+    sentence = re.search(r"^\*\*(Keeps your computer awake[^\n]*)\*\*$", README, re.M)
+    assert sentence, "the bold value sentence is missing"
+    assert len(sentence.group(1).split()) < 35
+    table = README.split("## What you can do with it", 1)[1].split("\n## ", 1)[0]
+    assert "`" not in table, "the outcomes table names no functions or commands"
+    assert "\u2014" not in README
+
+
 def test_sections_follow_the_readme_standard() -> None:
     headings = [line[3:] for line in README.splitlines() if line.startswith("## ")]
     order = [
@@ -46,6 +55,7 @@ def test_sections_follow_the_readme_standard() -> None:
         "How it works",
         "Status and roadmap",
         "For developers",
+        "License",
     ]
     assert [h for h in headings if h in order] == order, headings
     assert README.index("## Get started") < README.index("pip install rodents")

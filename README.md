@@ -24,7 +24,7 @@ so the intervals are never evenly spaced, and it can stay inside the working hou
 | Act only during the working day | A start and an end time (09:00 to 18:00 by default); outside them it waits and moves nothing |
 | Control it without hunting for a window | A terminal screen with Ctrl+R to start and Ctrl+S to stop, plus a system-wide hotkey from the command line |
 | Tune how it behaves | Seven settings in the screen, the command line or Python: delay, spread, move speed, hours and tab switching |
-| Call it from your own script | Five Python functions: `configure`, `start`, `stop`, `toggle` and `status` |
+| Call it from your own script | A small Python library: set the options, start, stop, toggle and read the status |
 
 ## See it in action
 
@@ -43,14 +43,18 @@ and the last action:
 ## Get started
 
 ```bash
-pip install rodents     # Python 3.11 or newer
-rodents tui             # the terminal screen: Ctrl+R starts, Ctrl+S stops
+uvx --from "rodents @ git+https://github.com/espin086/rodents" rodents tui   # Python 3.11 or newer
 ```
+
+The terminal screen opens with Ctrl+R to start and Ctrl+S to stop. This installs the unreleased
+0.1.0 from GitHub; `pip install rodents` gives the older 0.0.9 from PyPI, which has no `rodents tui`
+until 0.1.0 is released.
 
 Fill in the settings, press Ctrl+R, then bring your browser to the front. Come back to the terminal
 and press Ctrl+S to stop. The first action comes one delay after you start, so there is time to
 change window. rodents needs a graphical session. On macOS, allow your terminal under System
-Settings, Privacy & Security, Accessibility, or the pointer will not move.
+Settings, Privacy & Security, Accessibility, or the pointer will not move. PyAutoGUI's fail-safe
+stays on: fling the pointer into a corner of the screen and rodents stops with an error.
 
 ## How it works
 
@@ -154,9 +158,6 @@ rodents.stop()
 ```
 
 ### Install
-
-PyAutoGUI's fail-safe stays on: fling the pointer into a corner of the screen and rodents stops with
-an error.
 
 `pip install rodents` includes the terminal UI. One extra is optional: `otel`, for
 [OpenTelemetry tracing](docs/OBSERVABILITY.md), off until you set an endpoint. `all` installs
