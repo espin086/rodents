@@ -20,20 +20,47 @@ def _split() -> tuple[str, str]:
 
 
 def test_first_screen_order() -> None:
+    """Value first: banner, value sentence and live status, then why, what, and only then setup."""
     first_heading = README.index("\n## ")
     screen = README[:first_heading]
     banner = screen.index("docs/assets/banner.svg")
-    sentence = screen.index("rodents moves the mouse and switches browser tabs")
+    sentence = screen.index("**Keeps your computer awake")
     ci_badge = screen.index("workflows/ci.yml/badge.svg")
     last_status = screen.index("img.shields.io/github/license")
-    install = screen.index("pip install rodents")
-    built_with = screen.index("**Built with**")
-    assert banner < sentence < ci_badge < last_status < install < built_with
+    assert banner < sentence < ci_badge < last_status
     assert (ROOT / "docs" / "assets" / "banner.svg").exists()
     assert "\n# " not in screen, "the banner is the title; no heading above the first screen"
+    assert "```" not in screen, "the first screen has no commands; setup lives in Get started"
     for name in ("CI", "Coverage", "CodeQL", "License"):
         assert f"![{name}]" in screen, name
     assert "Deploy to" not in README, "rodents drives a desktop; there is nothing to deploy"
+
+
+def test_value_sentence_short_and_outcomes_table_has_no_function_names() -> None:
+    sentence = re.search(r"^\*\*(Keeps your computer awake[^\n]*)\*\*$", README, re.M)
+    assert sentence, "the bold value sentence is missing"
+    assert len(sentence.group(1).split()) < 35
+    table = README.split("## What you can do with it", 1)[1].split("\n## ", 1)[0]
+    assert "`" not in table, "the outcomes table names no functions or commands"
+    assert "\u2014" not in README
+
+
+def test_sections_follow_the_readme_standard() -> None:
+    headings = [line[3:] for line in README.splitlines() if line.startswith("## ")]
+    order = [
+        "Why it matters",
+        "What you can do with it",
+        "See it in action",
+        "Get started",
+        "How it works",
+        "Status and roadmap",
+        "For developers",
+        "License",
+    ]
+    assert [h for h in headings if h in order] == order, headings
+    assert README.index("## Get started") < README.index("pip install rodents")
+    assert README.index("## How it works") < README.index("**Built with**")
+    assert (ROOT / "docs" / "README-STANDARD.md").exists()
 
 
 def test_every_workflow_badge_has_a_workflow() -> None:
